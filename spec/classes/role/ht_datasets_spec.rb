@@ -29,20 +29,10 @@ describe "nebula::role::hathitrust::datasets" do
         it { is_expected.to contain_file("/etc/rsyncd.conf").with_content(%r{/datasets/dataset2.*hosts allow =.*192.0.2.108.*198.51.100.15}m) }
       end
 
-      describe "encrypted rsync" do
-        it { is_expected.to contain_package("stunnel4") }
-        it { is_expected.to contain_service("secure-rsync").with_enable(true) }
-        it { is_expected.to contain_file("/etc/systemd/system/secure-rsync.service").with_content(%r{ExecStart=/usr/bin/stunnel /etc/secure-rsync/stunnel.conf}) }
-        it { is_expected.to contain_file("/etc/secure-rsync") }
-        it { is_expected.to contain_file("/etc/secure-rsync/stunnel.conf").with_content(%r{rsync.*/etc/secure-rsync/rsyncd.conf.*CAfile=/etc/secure-rsync/client.crt}m) }
-        it { is_expected.to contain_file("/etc/secure-rsync/rsyncd.conf").with_content(%r{/datasets/secure_dataset}m) }
-        it { is_expected.to contain_file("/etc/secure-rsync/server.key") }
-        it { is_expected.to contain_file("/etc/secure-rsync/server.crt") }
-        it { is_expected.to contain_file("/etc/secure-rsync/client.crt") }
-
-        it { is_expected.to contain_firewall("200 secure-rsync Net One").with_source("10.0.1.0/24") }
-        it { is_expected.to contain_firewall("200 secure-rsync VPN").with_source("10.0.3.0/24") }
-        it { is_expected.to contain_firewall("200 secure-rsync secure network").with_src_range("192.0.2.1-192.0.2.4") }
+      describe "encrypted rsync has been retired" do
+        it { is_expected.not_to contain_package("stunnel4") }
+        it { is_expected.not_to contain_service("secure-rsync") }
+        it { is_expected.not_to contain_file("/etc/secure-rsync") }
       end
     end
   end
