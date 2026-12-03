@@ -34,7 +34,17 @@ class nebula::profile::kubernetes::haproxy {
     notify  => Service['haproxy'],
   }
 
-  ['api', 'etcd', 'gelf_tcp', 'http', 'https', 'https_alt', 'postgres_tcp', 'prometheus'].each |$service| {
+  [
+    'api',
+    'etcd',
+    'http',
+    'https',
+    'https_alt',
+    'prometheus',
+    'traefik_http',
+    'traefik_https',
+    'traefik_https_alt'
+  ].each |$service| {
     concat { "/etc/haproxy/services.d/${service}.cfg":
       notify => Service['haproxy'],
     }
@@ -73,6 +83,14 @@ class nebula::profile::kubernetes::haproxy {
       dport => 443,
     ;
 
+    '200 public traefik_http':
+      dport => 7080,
+    ;
+
+    '200 public traefik_https':
+      dport => 7443,
+    ;
+
     '200 client cert prometheus https':
       dport => 9090,
     ;
@@ -83,9 +101,9 @@ class nebula::profile::kubernetes::haproxy {
     port  => 8443,
   }
 
-  nebula::exposed_port { '200 private gelf_tcp':
+  nebula::exposed_port { '200 private traefik_https_alt':
     block => 'umich::networks::datacenter',
-    port  => 12201,
+    port  => 7444,
   }
 
   file { '/etc/haproxy/haproxy.cfg':

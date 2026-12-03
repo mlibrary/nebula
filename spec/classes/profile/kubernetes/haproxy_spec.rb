@@ -56,7 +56,9 @@ describe "nebula::profile::kubernetes::haproxy" do
           [:public, 80, "http"],
           [:public, 443, "https"],
           [:private, 8443, "https_alt"],
-          [:private, 12201, "gelf_tcp"]
+          [:public, 7080, "traefik_http"],
+          [:public, 7443, "traefik_https"],
+          [:private, 7444, "traefik_https_alt"]
         ].each do |ip, port, service|
           describe "the firewall" do
             it do
