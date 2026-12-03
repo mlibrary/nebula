@@ -4,6 +4,8 @@
 
 class nebula::profile::prometheus::https {
   if $facts['mlibrary_ip_addresses']['public'] == undef or $facts['mlibrary_ip_addresses']['public'] == [] {
+    # If this prometheus server is private-only, use its client certs
+    # with https.
     class { 'nginx':
       server_tokens => 'off',
     }
@@ -14,10 +16,10 @@ class nebula::profile::prometheus::https {
       listen_port       => 443,
       proxy             => 'http://localhost:9090',
       ssl               => true,
-      ssl_cert          => '/etc/prometheus/tls/tls.crt',
-      ssl_key           => '/etc/prometheus/tls/tls.key',
+      ssl_cert          => $nebula::profile::prometheus::client_cert,
+      ssl_key           => $nebula::profile::prometheus::client_key,
       server_cfg_append => {
-        'ssl_client_certificate' => '/etc/prometheus/tls/ca.crt',
+        'ssl_client_certificate' => $nebula::profile::prometheus::client_ca,
         'ssl_verify_client'      => 'on',
         'ssl_verify_depth'       => 1,
       },
@@ -30,6 +32,7 @@ class nebula::profile::prometheus::https {
       jump  => 'accept',
     }
   } else {
+    # If this prometheus server has a public ip address, use letsencrypt.
     class { 'nebula::profile::https_to_port':
       port => 9090,
     }
