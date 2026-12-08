@@ -1,6 +1,6 @@
 # Managed by puppet (nebula/profile/kubernetes/haproxy/services.d/traefik_https_alt.cfg.erb)
 frontend kubernetes-traefik-https-alt-front
-  bind <%= @public_address %>:8443
+  bind <%= @public_address %>:7444
   mode tcp
   option tcplog
   default_backend kubernetes-traefik-https-alt-back
