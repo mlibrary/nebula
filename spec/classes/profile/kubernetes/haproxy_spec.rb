@@ -53,12 +53,12 @@ describe "nebula::profile::kubernetes::haproxy" do
         [
           [:kube_api, 6443, "api"],
           [:etcd, 2379, "etcd"],
-          [:public, 3080, "http"],
-          [:public, 3443, "https"],
-          [:private, 3444, "https_alt"],
-          [:public, 80, "traefik_http"],
-          [:public, 443, "traefik_https"],
-          [:private, 8443, "traefik_https_alt"]
+          [:public, 80, "http"],
+          [:public, 443, "https"],
+          [:private, 8443, "https_alt"],
+          [:public, 7080, "traefik_http"],
+          [:public, 7443, "traefik_https"],
+          [:private, 7444, "traefik_https_alt"]
         ].each do |ip, port, service|
           describe "the firewall" do
             it do
