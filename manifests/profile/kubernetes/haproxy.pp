@@ -75,20 +75,20 @@ class nebula::profile::kubernetes::haproxy {
       source => $node_cidr,
     ;
 
-    '200 public traefik_http':
+    '200 public http':
       dport => 80,
     ;
 
-    '200 public traefik_https':
+    '200 public https':
       dport => 443,
     ;
 
-    '200 public http':
-      dport => 3080,
+    '200 public traefik_http':
+      dport => 7080,
     ;
 
-    '200 public https':
-      dport => 3443,
+    '200 public traefik_https':
+      dport => 7443,
     ;
 
     '200 client cert prometheus https':
@@ -96,14 +96,14 @@ class nebula::profile::kubernetes::haproxy {
     ;
   }
 
-  nebula::exposed_port { '200 private traefik_https_alt':
+  nebula::exposed_port { '200 private https_alt':
     block => 'umich::networks::datacenter',
     port  => 8443,
   }
 
-  nebula::exposed_port { '200 private https_alt':
+  nebula::exposed_port { '200 private traefik_https_alt':
     block => 'umich::networks::datacenter',
-    port  => 3444,
+    port  => 7444,
   }
 
   file { '/etc/haproxy/haproxy.cfg':

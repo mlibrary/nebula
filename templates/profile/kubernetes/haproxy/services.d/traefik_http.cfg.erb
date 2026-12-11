@@ -1,6 +1,6 @@
 # Managed by puppet (nebula/profile/kubernetes/haproxy/services.d/traefik_http.cfg.erb)
 frontend kubernetes-traefik-http-front
-  bind <%= @public_address %>:80
+  bind <%= @public_address %>:7080
   mode tcp
   option tcplog
   default_backend kubernetes-traefik-http-back
