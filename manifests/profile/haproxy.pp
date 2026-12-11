@@ -7,6 +7,7 @@
 # @example
 #   include nebula::profile::haproxy
 class nebula::profile::haproxy (
+  String $organization,
   Hash $services,
   Hash $monitoring_user,
   Boolean $master = false,
@@ -48,16 +49,18 @@ class nebula::profile::haproxy (
     group  => 'root'
   }
 
-  $services.filter |$service, $params| {
-    'floating_ip' in $params
-  }.each |$service, $params| {
-    @nebula::haproxy::service { $service :
-      cert_source => $cert_source,
-      *           => $params
+  if $services[$organization] != undef {
+    $services[$organization].filter |$service, $params| {
+      'floating_ip' in $params
+    }.each |$service, $params| {
+      @nebula::haproxy::service { $service :
+        cert_source => $cert_source,
+        *           => $params
+      }
     }
   }
 
-  Nebula::Haproxy::Binding <<| datacenter == $facts['datacenter'] |>>
+  Nebula::Haproxy::Binding <<| datacenter == $facts['datacenter'] and organization == $organization |>>
 
   nebula::authzd_user { $monitoring_user['name']:
     gid     => 'haproxy',
@@ -66,7 +69,7 @@ class nebula::profile::haproxy (
     require => [Package['haproxy']]
   }
 
-  ensure_packages(['jq','hactl'])
+  stdlib::ensure_packages(['jq','hactl'])
   $domain = lookup('umich::default_domain')
   file { '/usr/local/bin/reweight':
     ensure  => 'file',
@@ -100,12 +103,12 @@ class nebula::profile::haproxy (
   @@concat_fragment { "keepalived node ip ${::networking['hostname']}":
     target  => '/etc/keepalived/keepalived.conf',
     content => "    ${::networking['ip']}\n",
-    tag     => "keepalived-haproxy-ip-${facts['datacenter']}",
+    tag     => "keepalived-haproxy-ip-${facts['datacenter']}-${organization}",
     order   => '02'
   }
 
   # don't collect our own IP address, just the other haproxy nodes here
-  Concat_fragment <<| tag == "keepalived-haproxy-ip-${facts['datacenter']}" and title != "keepalived node ip ${::networking['hostname']}" |>>
+  Concat_fragment <<| tag == "keepalived-haproxy-ip-${facts['datacenter']}-${organization}" and title != "keepalived node ip ${::networking['hostname']}" |>>
 
   concat_fragment { 'keepalived postamble':
     target  => '/etc/keepalived/keepalived.conf',

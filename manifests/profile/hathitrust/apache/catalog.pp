@@ -68,6 +68,14 @@ class nebula::profile::hathitrust::apache::catalog (
         path     => "${sdrroot}/common/web",
         require  => $default_access,
       },
+      {
+        provider        => 'locationmatch',
+        path            => '^/(api|Search|common/firebird/alerts/alert.json$)',
+        require         => 'unmanaged',
+        custom_fragment => "
+    ExpiresActive Off
+    ",
+      }
     ],
 
     aliases            => [

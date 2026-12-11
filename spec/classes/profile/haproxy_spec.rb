@@ -31,18 +31,26 @@ describe "nebula::profile::haproxy" do
         {
           cert_source: "/some/where",
           services: {
-            "svc1" => {
-              "floating_ip" => "12.23.32.22",
-              "max_requests_per_sec" => 10,
-              "max_requests_burst" => 200
+            "legacy" => {
+              "svc1" => {
+                "floating_ip" => "12.23.32.22",
+                "max_requests_per_sec" => 10,
+                "max_requests_burst" => 200
+              },
+              "svc2" => {
+                "floating_ip" => "12.23.32.23"
+              },
+              "svc3" => {
+                # no floating IP, shouldn't be defined here
+                "max_requests_per_sec" => 10,
+                "max_requests_burst" => 200
+              }
             },
-            "svc2" => {
-              "floating_ip" => "12.23.32.23"
-            },
-            "svc3" => {
-              # no floating IP, shouldn't be defined here
-              "max_requests_per_sec" => 10,
-              "max_requests_burst" => 200
+
+            "mlibrary" => {
+              "svc4" => {
+                "floating_ip" => "12.23.32.24"
+              }
             }
           }
         }
@@ -87,6 +95,16 @@ describe "nebula::profile::haproxy" do
         end
 
         it { is_expected.not_to contain_nebula__haproxy__service("svc3") }
+        it { is_expected.not_to contain_nebula__haproxy__service("svc4") }
+
+        context "with organization set to mlibrary" do
+          let(:params) { base_params.merge(organization: "mlibrary") }
+
+          it { is_expected.not_to contain_nebula__haproxy__service("svc1") }
+          it { is_expected.not_to contain_nebula__haproxy__service("svc2") }
+          it { is_expected.not_to contain_nebula__haproxy__service("svc3") }
+          it { is_expected.to contain_nebula__haproxy__service("svc4") }
+        end
       end
 
       describe "packages" do
@@ -245,16 +263,18 @@ describe "nebula::profile::haproxy" do
         end
 
         context "with a floating ip address parameter" do
+          let(:first_ip_address) { Faker::Internet.ip_v4_address }
+          let(:second_ip_address) { Faker::Internet.ip_v4_address }
           let(:params) do
             {
-              services: {"svc1" => {"floating_ip" => Faker::Internet.ip_v4_address},
-                         "svc2" => {"floating_ip" => Faker::Internet.ip_v4_address}}
+              services: {"legacy" => {"svc1" => {"floating_ip" => first_ip_address},
+                                      "svc2" => {"floating_ip" => second_ip_address}}}
             }
           end
 
           it do
             expect(subject).to contain_concat_fragment("keepalived preamble")
-              .with_content(%r{virtual_ipaddress {\n\s*#{params[:services]["svc1"]["floating_ip"]}\n\s*#{params[:services]["svc2"]["floating_ip"]}\n\s*}}m)
+              .with_content(%r{virtual_ipaddress {\n\s*#{first_ip_address}\n\s*#{second_ip_address}\n\s*}}m)
           end
         end
 
@@ -275,8 +295,17 @@ describe "nebula::profile::haproxy" do
           expect(exported_resources).to contain_concat_fragment("keepalived node ip thisnode").with(
             target: keepalived_conf,
             content: "    #{my_ip}\n",
-            tag: "keepalived-haproxy-ip-somedc"
+            tag: "keepalived-haproxy-ip-somedc-legacy"
           )
+        end
+
+        context "with organization set to mlibrary" do
+          let(:params) { base_params.merge(organization: "mlibrary") }
+
+          it "exports its IP address tagged with mlibrary" do
+            expect(exported_resources).to contain_concat_fragment("keepalived node ip thisnode")
+              .with_tag("keepalived-haproxy-ip-somedc-mlibrary")
+          end
         end
 
         it {

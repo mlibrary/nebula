@@ -8,13 +8,12 @@ PermitRootLogin prohibit-password
 PubkeyAuthentication no
 
 PasswordAuthentication no
-ChallengeResponseAuthentication yes
+KbdInteractiveAuthentication yes
 
 GSSAPIAuthentication no
 GSSAPICleanupCredentials yes
 
 UsePAM yes
-UsePrivilegeSeparation yes
 
 # Host-specific, additional directives
 <%= @addon_directives %>

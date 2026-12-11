@@ -27,6 +27,7 @@ class nebula::profile::mariadb::server (
   @nebula::taghosts::tag { 'mariadb': }
 
   include nebula::profile::mariadb
+  include nebula::profile::prometheus::exporter::mysql
 
   package { default:
     require => [Apt::Source['mariadb'], Package['mariadb-client']];
@@ -56,7 +57,7 @@ class nebula::profile::mariadb::server (
   }
 
   if $backup_nfs_target {
-    ensure_packages([
+    stdlib::ensure_packages([
       'nfs-common',
       'zstd',
     ])

@@ -99,11 +99,13 @@ class nebula::profile::prometheus::exporter::node (
   } elsif $all_private_addresses != [] and $monitoring_datacenter == $datacenter {
     $ipaddresses = $all_private_addresses
     Firewall <<| tag == "${monitoring_datacenter}_prometheus_private_node_exporter" |>>
-    Concat_fragment <<| title == "02 pushgateway advanced private url ${monitoring_datacenter}" |>>
+    Concat_fragment <<| title == "02 legacy pushgateway advanced private url ${monitoring_datacenter}" |>>
+    Concat::Fragment <<| title == "02 pushgateway advanced private url ${monitoring_datacenter}" |>>
   } else {
     $ipaddresses = $all_public_addresses
     Firewall <<| tag == "${monitoring_datacenter}_prometheus_public_node_exporter" |>>
-    Concat_fragment <<| title == "02 pushgateway advanced public url ${monitoring_datacenter}" |>>
+    Concat_fragment <<| title == "02 legacy pushgateway advanced public url ${monitoring_datacenter}" |>>
+    Concat::Fragment <<| title == "02 pushgateway advanced public url ${monitoring_datacenter}" |>>
   }
 
   $ipaddress = $ipaddresses[0]
@@ -118,7 +120,7 @@ class nebula::profile::prometheus::exporter::node (
     }
   }
 
-  ensure_packages(['curl', 'jq', 'prometheus-node-exporter'])
+  stdlib::ensure_packages(['curl', 'jq', 'prometheus-node-exporter'])
 
   file { '/usr/local/bin/pushgateway':
     content => template('nebula/profile/prometheus/exporter/node/pushgateway.sh.erb'),
@@ -139,7 +141,13 @@ class nebula::profile::prometheus::exporter::node (
     content => template('nebula/profile/prometheus/exporter/node/pushgateway_advanced.sh.erb'),
   }
 
-  @@concat_fragment { "prometheus node service ${::networking['hostname']}":
+  @@concat_fragment { "legacy prometheus node service ${::networking['hostname']}":
+    tag     => "${monitoring_datacenter}_prometheus_node_service_list",
+    target  => '/etc/prometheus/nodes.yml',
+    content => template('nebula/profile/prometheus/exporter/node/target.yaml.erb'),
+  }
+
+  @@concat::fragment { "prometheus node service ${::networking['hostname']}":
     tag     => "${monitoring_datacenter}_prometheus_node_service_list",
     target  => '/etc/prometheus/nodes.yml',
     content => template('nebula/profile/prometheus/exporter/node/target.yaml.erb'),

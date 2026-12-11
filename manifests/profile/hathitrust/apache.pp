@@ -23,7 +23,7 @@ class nebula::profile::hathitrust::apache (
     }
   }
 
-  ensure_packages(['bsd-mailx'])
+  stdlib::ensure_packages(['bsd-mailx'])
 
   $default_access = {
     enforce  => 'all',
@@ -98,10 +98,16 @@ class nebula::profile::hathitrust::apache (
   class { 'apache::mod::expires':
     expires_active  => true,
     expires_by_type => [
-      { 'application/javascript' => 'access plus 6 hours' },
-      { 'text/css' => 'access plus 6 hours' }
+      { 'application/javascript'   => 'access plus 1 year' },
+      { 'text/javascript'          => 'access plus 1 year' },
+      { 'text/css'                 => 'access plus 1 year' },
+      { 'image/svg+xml'            => 'access plus 1 day' },
+      { 'image/png'                => 'access plus 1 day' },
+      { 'image/jpeg'               => 'access plus 1 day' },
+      { 'font/ttf'                 => 'access plus 1 year' },
+      { 'font/woff2'               => 'access plus 1 year' },
+      { 'image/vnd.microsoft.icon' => 'access plus 1 week' },
     ],
-    expires_default => 'modification plus 2 hours'
   }
   class { 'apache::mod::include': }
   class { 'apache::mod::mime_magic': }

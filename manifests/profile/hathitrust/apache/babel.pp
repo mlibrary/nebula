@@ -94,7 +94,7 @@ class nebula::profile::hathitrust::apache::babel (
       },
       {
         aliasmatch => '^/robots.txt$',
-        path       => "${sdrroot}/common/web/robots.txt"
+        path       => "${sdrroot}/firebird-common/dist/robots/babel/robots.txt"
       },
       {
         # Support Google Webmaster Tools by making its verification file
@@ -353,7 +353,15 @@ class nebula::profile::hathitrust::apache::babel (
         shib_request_settings => { 'requireSession' => '1' },
         request_headers       => ['set X-Remote-User "expr=%{REMOTE_USER}'],
         proxy_pass            => [{ url => "${dex_endpoint}callback/htrc-saml-proxy" }],
-      }
+      },
+      {
+        provider        => 'locationmatch',
+        path            => '^/(cgi|common/firebird/alerts/alert.json$)',
+        require         => 'unmanaged',
+        custom_fragment => "
+    ExpiresActive Off
+    ",
+      },
     ],
 
     ssl_proxyengine             => true,

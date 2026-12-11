@@ -9,18 +9,18 @@ on:
 jobs:
   setup_tests:
     name: _setup
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     outputs:
       os: ${{ steps.define_matrix.outputs.os }}
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/checkout@v7.0.1
     - name: cache fixtures
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      uses: actions/cache@v6.1.0
       id: cache-fixtures
       with:
         path: spec/fixtures/modules
         key: cache-fixtures-modules-${{ hashFiles('.fixtures.yml') }}
-    - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1.321.0
+    - uses: ruby/setup-ruby@v1.348.0
       with:
         bundler-cache: true
     - name: Define test matrix
@@ -32,12 +32,12 @@ jobs:
 
   standardrb:
     name: standardrb
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     env:
       BUNDLE_GEMFILE: ${{ github.workspace }}/standard.gemfile
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1.321.0
+    - uses: actions/checkout@v7.0.1
+    - uses: ruby/setup-ruby@v1.348.0
       with:
         bundler-cache: true
     - name: standardrb
@@ -46,10 +46,10 @@ jobs:
   validate:
     name: lint
     needs: setup_tests
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1.321.0
+    - uses: actions/checkout@v7.0.1
+    - uses: ruby/setup-ruby@v1.348.0
       with:
         bundler-cache: true
     # `rake test`, minus rspec
@@ -76,20 +76,20 @@ jobs:
         done
 
   spec:
-    name: "${{ matrix.os }}"
+    name: ${{ matrix.os }}
     needs: setup_tests
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     strategy:
       fail-fast: false
       matrix:
         os: ${{ fromJSON(needs.setup_tests.outputs.os) }}
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1.321.0
+    - uses: actions/checkout@v7.0.1
+    - uses: ruby/setup-ruby@v1.348.0
       with:
         bundler-cache: true
     - name: Restore fixtures cache
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      uses: actions/cache/restore@v6.1.0
       with:
         path: spec/fixtures/modules
         key: cache-fixtures-modules-${{ hashFiles('.fixtures.yml') }}
