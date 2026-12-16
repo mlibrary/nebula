@@ -17,7 +17,7 @@ describe "nebula::profile::certbot_incommon" do
       context "with a single cert" do
         let(:params) do
           {
-            certs: {"onlyservice" => {"example.invalid" => []}},
+            certs: {"onlyservice" => {"example.invalid" => %w[*.example.invalid]}},
             cert_dir: "/certs",
             haproxy_cert_dir: "/haproxy",
             letsencrypt_email: "our_real_email@email.gov"
@@ -70,8 +70,8 @@ describe "nebula::profile::certbot_incommon" do
         let(:params) do
           {
             certs: {
-              "a" => {"abc.invalid" => %w[abc.example], "abc.com" => []},
-              "z" => {"zyx.invalid" => []}
+              "a" => {"abc.invalid" => %w[*.abc.invalid abc.example *.abc.example], "abc.com" => %w[*.abc.com]},
+              "z" => {"zyx.invalid" => %w[*.zyx.invalid]}
             }
           }
         end
