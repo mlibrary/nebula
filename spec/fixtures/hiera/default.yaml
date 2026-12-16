@@ -156,3 +156,8 @@ nebula::profile::search::catalog::solr::solr_user:
 
 nebula::profile::nat_router::lan_cidr: "10.0.0.0/24"
 nebula::profile::nat_router::public_ip_address: "192.168.12.34"
+
+nebula::profile::certbot_cloudflare::cloudflare_api_token: FOOBAR
+nebula::profile::certbot_cloudflare::letsencrypt_email: nope@nope.zone
+nebula::profile::certbot_incommon::letsencrypt_email: nope@nope.zone
+nebula::profile::certbot_incommon::server: https://acme.sectigo.com/v2/InCommonECCOV

@@ -3,12 +3,12 @@
 # @param simple_certs domains/certificates for standalone hosts; no implicit wildcard
 #        example: "somedomain.org": ["san-for-domain.org","*.somedomain.org"]
 class nebula::profile::certbot_incommon (
+  String $server,
+  String $letsencrypt_email,
   Hash[String, Hash[String, Array[String]]] $certs = {},
   Hash[String, Array[String]] $simple_certs = {},
   String $cert_dir = '/var/local/cert_dir',
   String $haproxy_cert_dir = '/var/local/haproxy_cert_dir',
-  String $letsencrypt_email = 'nope@nope.zone',
-  String $server = 'https://acme.sectigo.com/v2/InCommonECCOV'
 ) {
   stdlib::ensure_packages([
     'certbot',
