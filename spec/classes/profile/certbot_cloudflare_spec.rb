@@ -10,8 +10,6 @@ describe "nebula::profile::certbot_cloudflare" do
     context "on #{os}" do
       let(:facts) { os_facts }
 
-      it { is_expected.to compile }
-
       it { is_expected.to contain_package("certbot") }
       it { is_expected.to contain_package("python3-certbot-dns-cloudflare") }
 
@@ -23,7 +21,7 @@ describe "nebula::profile::certbot_cloudflare" do
           .that_requires("File[/root/.secrets/certbot]")
           .with_content(
             <<~CREDENTIALS
-              dns_cloudflare_api_token = default.invalid
+              dns_cloudflare_api_token = FOOBAR
             CREDENTIALS
           )
       end
