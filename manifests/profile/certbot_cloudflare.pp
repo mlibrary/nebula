@@ -2,9 +2,9 @@
 # All Rights Reserved. Licensed according to the terms of the Revised
 # BSD License. See LICENSE.txt for details.
 
-# @param certs domains/certificates with haproxy services; wildcard implicitly added
-#        example: "quod": { "somejournal.org": ["san-for-journal.org"] }
-# @param simple_certs domains/certificates for standalone hosts; no implicit wildcard
+# @param certs domains/certificates with haproxy services
+#        example: "quod": { "somejournal.org": ["san-for-journal.org", "*.somejournal.org"] }
+# @param simple_certs domains/certificates for standalone hosts
 #        example: "somedomain.org": ["san-for-domain.org","*.somedomain.org"]
 class nebula::profile::certbot_cloudflare (
   String $cloudflare_api_token,
