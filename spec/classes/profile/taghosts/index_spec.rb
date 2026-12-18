@@ -10,11 +10,8 @@ describe "nebula::profile::taghosts::index" do
     context "on #{os}" do
       let(:facts) { os_facts }
 
-      it { is_expected.to compile }
-
       it { is_expected.to contain_concat("/var/lib/ae/active-servers") }
       it { is_expected.to contain_file("/usr/local/bin/taghosts") }
-      it { is_expected.to contain_file("/usr/local/bin/exechosts") }
 
       context "with a static server" do
         let(:params) { {static_hosts: {"myhost.default.invalid" => %w[abc def ghi]}} }

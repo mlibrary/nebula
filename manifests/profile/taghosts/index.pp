@@ -62,10 +62,4 @@ class nebula::profile::taghosts::index (
     mode    => '0644',
     content => template('nebula/profile/taghosts/zsh_completion.erb'),
   }
-
-  file { '/usr/local/bin/exechosts':
-    owner   => 'root',
-    mode    => '0755',
-    content => template('nebula/profile/taghosts/exechosts.sh.erb'),
-  }
 }

@@ -1,0 +1,64 @@
+#!/bin/sh
+
+DOMAIN=<%= @domain %>
+PUPPET=<%= @puppetserver %>
+SSH=ssh
+EXECHOSTS=exechosts
+QUOT=
+
+case "$1" in
+--)
+  shift
+  ;;
+-h*|--help)
+  echo "$0 - remove hosts from puppet server
+
+usage: $0 [-n] [host ...]
+
+summary:
+    Each host given on command line is removed from puppet server. Hosts not
+    containing dot(.) char are appended with '.$DOMAIN'. Hosts
+    containing dot(.) char are assumed to be FQDNs and processed as-is. After
+    processing all hosts, puppet run is triggered on all prometheus servers
+    to complete cleanup.
+
+options:
+  -h   print this message
+  -n   dry run (print commands to be run, but don't run them)
+
+examples:
+  $0 -n fake-host
+  $0 -n example.com
+  $0 -n fake-host-{31,34,42}.invalid
+"
+  exit
+  ;;
+-n)
+  SSH="echo $SSH"
+  EXECHOSTS="echo $EXECHOSTS"
+  QUOT='"'
+  shift
+  ;;
+-*)
+  echo "unknown arg '${1}', '${0} -h' for usage"
+  exit 1
+  ;;
+esac
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    -- ) OLD_HOST= ;;
+    *.*) OLD_HOST="${1}" ;;
+    *  ) OLD_HOST="${1}.$DOMAIN"
+  esac
+  shift
+
+  if [ -z "$OLD_HOST" ]; then
+    continue
+  fi
+  $SSH root@$PUPPET puppet node deactivate "$OLD_HOST"
+  $SSH root@$PUPPET puppet node clean "$OLD_HOST"
+done
+
+$SSH root@$PUPPET puppet agent -t
+$EXECHOSTS -y prom ${QUOT}"puppet agent -t || true"${QUOT}
