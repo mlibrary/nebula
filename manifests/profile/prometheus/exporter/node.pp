@@ -33,6 +33,13 @@ class nebula::profile::prometheus::exporter::node (
     content => template('nebula/profile/prometheus/exporter/node/check_reboot.sh.erb'),
   }
 
+  file { '/etc/cron.hourly/check-updates':
+    owner   => 'root',
+    group   => 'root',
+    mode    => '0755',
+    content => template('nebula/profile/prometheus/exporter/node/check_updates.sh.erb'),
+  }
+
   file { '/var/lib/prometheus/node-exporter':
     ensure  => 'directory',
     mode    => '2775',

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TEXTFILE_DIR="/var/lib/prometheus/node-exporter"
+PROM_FILE=${TEXTFILE_DIR}/apt_updates.prom
+TMP_FILE="${PROM_FILE}.$$"
+
+mkdir -p "$TEXTFILE_DIR"
+
+# Count Upgradeable packages.
+UPDATE_COUNT=$(apt list --upgradeable 2>/dev/null | grep -c '\[upgradeable' || true)
+
+# Count security updates (could be useful for alerting)
+SECURITY_COUNT=$(apt list --upgradeable 2>/dev/null | grep -ci 'security' || true)
+
+# Write out the prom file
+cat <<EOF > "$TMP_FILE"
+# HELP apt_upgrades_pending counts available debian upgrades
+# TYPE apt_upgrades_pending gauge
+debian_upgrades_pending ${UPDATE_COUNT}
+# HELP apt_security_upgrades_pending counts available security upgrades
+# TYPE apt_security_upgrades_pending gauge
+debian_security_upgrades_pending ${SECURITY_COUNT}
+EOF
+
+# set permissions and put prom file in place
+chmod 0644 "$TMP_FILE"
+mv "$TMP_FILE" "$PROM_FILE"
