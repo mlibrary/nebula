@@ -8,7 +8,7 @@ class nebula::role::bastion {
   include nebula::profile::bolt
   include nebula::profile::root_ssh_private_keys
   include nebula::profile::interactive
-  include nebula::profile::taghosts::index
+  include nebula::profile::taghosts::exechosts
   include nebula::profile::etc_hosts
   @nebula::taghosts::tag { 'bastion': }
 
