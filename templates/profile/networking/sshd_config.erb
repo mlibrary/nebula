@@ -15,6 +15,12 @@ GSSAPICleanupCredentials yes
 
 UsePAM yes
 
+# Disable all key exchange algorithms not supported in trixie sshd defaults
+KexAlgorithms -diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256
+# There is no practical reason for keys smaller than 3072
+# 3072 is not likely to increase compatibility versus 4096
+RequiredRSASize 4096
+
 # Host-specific, additional directives
 <%= @addon_directives %>
 
