@@ -15,6 +15,9 @@ GSSAPICleanupCredentials yes
 
 UsePAM yes
 
+# Disable ECC curves smaller than 384
+PubkeyAcceptedAlgorithms -ecdsa-sha2-nistp256,ecdsa-sha2-nistp256-cert-v01@openssh.com,ssh-ed25519,ssh-ed25519-cert-v01@openssh.com
+
 # Host-specific, additional directives
 <%= @addon_directives %>
 
